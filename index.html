@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRON RING — Championship Boxing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">MAIN EVENT</span>
+        <h1 class="brand-title">IRON RING</h1>
+      </div>
+
+      <div class="topbar-meta">
+        <div class="stat-pill">
+          <span class="stat-label">WINS</span>
+          <span class="stat-value" id="hud-wins">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">KO STREAK</span>
+          <span class="stat-value" id="hud-streak">0</span>
+        </div>
+        <button class="icon-btn" id="btn-sound" type="button" aria-label="Toggle sound effects" title="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+          <span class="btn-text">SFX ON</span>
+        </button>
+        <button class="icon-btn" id="btn-pause" type="button" aria-label="Pause match" title="Pause Match (P)">
+          <span>⏸</span>
+          <span class="btn-text">PAUSE</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Fight Stage -->
+    <main class="stage-wrapper">
+      <!-- Fighter HUD -->
+      <section class="fight-hud" aria-label="Match scoreboard">
+        <!-- Player 1 HUD -->
+        <div class="fighter-hud fighter-hud--left">
+          <div class="fighter-identity">
+            <span class="corner-tag corner-tag--blue">BLUE CORNER</span>
+            <h2 class="fighter-name" id="p1-name">KID DYNAMO</h2>
+            <span class="fighter-record" id="p1-kd">KD: 0</span>
+          </div>
+          <div class="bars-stack">
+            <div class="bar-track bar-track--hp" title="Health">
+              <div class="bar-fill bar-fill--hp-trail" id="p1-hp-trail"></div>
+              <div class="bar-fill bar-fill--hp" id="p1-hp"></div>
+              <span class="bar-value" id="p1-hp-text">100</span>
+            </div>
+            <div class="sub-bars">
+              <div class="bar-track bar-track--stamina" title="Stamina">
+                <div class="bar-fill bar-fill--stamina" id="p1-stamina"></div>
+              </div>
+              <div class="bar-track bar-track--special" title="KO Meter">
+                <div class="bar-fill bar-fill--special" id="p1-special"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Clock & Round -->
+        <div class="clock-cluster">
+          <span class="round-label" id="round-label">ROUND 1 / 3</span>
+          <div class="clock-readout" id="round-timer">01:30</div>
+          <span class="mode-badge" id="mode-badge">VS AI</span>
+        </div>
+
+        <!-- Fighter 2 HUD -->
+        <div class="fighter-hud fighter-hud--right">
+          <div class="fighter-identity">
+            <span class="fighter-record" id="p2-kd">KD: 0</span>
+            <h2 class="fighter-name" id="p2-name">RICKY FLASH</h2>
+            <span class="corner-tag corner-tag--red">RED CORNER</span>
+          </div>
+          <div class="bars-stack">
+            <div class="bar-track bar-track--hp" title="Health">
+              <div class="bar-fill bar-fill--hp-trail" id="p2-hp-trail"></div>
+              <div class="bar-fill bar-fill--hp bar-fill--hp-p2" id="p2-hp"></div>
+              <span class="bar-value" id="p2-hp-text">100</span>
+            </div>
+            <div class="sub-bars">
+              <div class="bar-track bar-track--stamina" title="Stamina">
+                <div class="bar-fill bar-fill--stamina" id="p2-stamina"></div>
+              </div>
+              <div class="bar-track bar-track--special" title="KO Meter">
+                <div class="bar-fill bar-fill--special" id="p2-special"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Canvas Arena -->
+      <div class="arena-frame">
+        <canvas id="ring-canvas" width="1100" height="540" aria-label="Boxing ring arena"></canvas>
+
+        <!-- Title / Match Setup Overlay -->
+        <div class="overlay" id="overlay-menu">
+          <div class="overlay-card overlay-card--wide">
+            <div class="overlay-kicker">CHAMPIONSHIP ARCADE BOXING</div>
+            <h2 class="overlay-title">STEP INTO THE RING</h2>
+            <p class="overlay-subtitle">Time your slips, chain combinations, manage stamina, and unleash a devastating KO Haymaker.</p>
+
+            <div class="setup-grid">
+              <div class="setup-block">
+                <h3 class="setup-heading">1. SELECT MODE</h3>
+                <div class="mode-switch" role="group" aria-label="Game mode">
+                  <button class="choice-btn is-active" type="button" data-mode="ai">
+                    <strong>1P VS AI</strong>
+                    <span>Fight Championship Contenders</span>
+                  </button>
+                  <button class="choice-btn" type="button" data-mode="versus">
+                    <strong>2P LOCAL VERSUS</strong>
+                    <span>Shared Keyboard Showdown</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="setup-block" id="opponent-picker">
+                <h3 class="setup-heading">2. CHOOSE OPPONENT</h3>
+                <div class="opponent-grid">
+                  <button class="opponent-card is-active" type="button" data-opponent="ricky">
+                    <div class="opp-top">
+                      <span class="opp-name">RICKY "FLASH" VEGA</span>
+                      <span class="opp-tier tier-easy">ROOKIE</span>
+                    </div>
+                    <p class="opp-style">Fast jabs, open guard after combos.</p>
+                    <div class="opp-stats">
+                      <span>SPD ★★★★☆</span>
+                      <span>PWR ★★☆☆☆</span>
+                    </div>
+                  </button>
+
+                  <button class="opponent-card" type="button" data-opponent="toro">
+                    <div class="opp-top">
+                      <span class="opp-name">MARCUS "EL TORO"</span>
+                      <span class="opp-tier tier-med">CONTENDER</span>
+                    </div>
+                    <p class="opp-style">Heavy hooks and iron chin. Watch his wind-ups.</p>
+                    <div class="opp-stats">
+                      <span>SPD ★★☆☆☆</span>
+                      <span>PWR ★★★★★</span>
+                    </div>
+                  </button>
+
+                  <button class="opponent-card" type="button" data-opponent="phantom">
+                    <div class="opp-top">
+                      <span class="opp-name">VIKTOR "THE PHANTOM"</span>
+                      <span class="opp-tier tier-hard">CHAMPION</span>
+                    </div>
+                    <p class="opp-style">Slips punches and punishes low stamina.</p>
+                    <div class="opp-stats">
+                      <span>SPD ★★★★★</span>
+                      <span>PWR ★★★★☆</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay-actions">
+              <button class="primary-btn" id="btn-start-fight" type="button">TOUCH GLOVES &amp; FIGHT</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Round Transition / Pause / Result Overlay -->
+        <div class="overlay is-hidden" id="overlay-status">
+          <div class="overlay-card">
+            <div class="overlay-kicker" id="status-kicker">ROUND OVER</div>
+            <h2 class="overlay-title" id="status-title">KNOCKOUT!</h2>
+            <p class="overlay-subtitle" id="status-subtitle">Clean uppercut sends your opponent to the canvas.</p>
+
+            <div class="bout-stats is-hidden" id="bout-stats">
+              <div class="bout-stat-row">
+                <span>Punches Landed / Thrown</span>
+                <strong id="stat-landed">0 / 0 (0%)</strong>
+              </div>
+              <div class="bout-stat-row">
+                <span>Counter Hits</span>
+                <strong id="stat-counters">0</strong>
+              </div>
+              <div class="bout-stat-row">
+                <span>Knockdowns Scored</span>
+                <strong id="stat-kds">0</strong>
+              </div>
+              <div class="bout-stat-row">
+                <span>Result Method</span>
+                <strong id="stat-method">KO</strong>
+              </div>
+            </div>
+
+            <div class="overlay-actions">
+              <button class="primary-btn" id="btn-status-primary" type="button">NEXT ROUND</button>
+              <button class="secondary-btn" id="btn-status-menu" type="button">FIGHT MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Champion Belt Ceremony Skip Bar -->
+        <div class="ceremony-skip-bar is-hidden" id="ceremony-skip-bar">
+          <span class="ceremony-label">CHAMPION BELT CEREMONY</span>
+          <button class="skip-btn" id="btn-skip-ceremony" type="button">
+            SKIP ANIMATION <kbd>SPACE</kbd>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tactile Controls Deck (Clickable/Touch + Keyboard Legend) -->
+      <section class="controls-deck" aria-label="Fight controls">
+        <div class="controls-group">
+          <span class="controls-label">MOVEMENT &amp; DEFENSE (P1)</span>
+          <div class="control-buttons">
+            <button class="ctrl-btn" type="button" data-action="left"><kbd>A</kbd> LEFT</button>
+            <button class="ctrl-btn" type="button" data-action="right"><kbd>D</kbd> RIGHT</button>
+            <button class="ctrl-btn" type="button" data-action="block"><kbd>S</kbd> GUARD</button>
+            <button class="ctrl-btn" type="button" data-action="dodge"><kbd>W</kbd> SLIP</button>
+          </div>
+        </div>
+
+        <div class="controls-group">
+          <span class="controls-label">STRIKES (P1)</span>
+          <div class="control-buttons">
+            <button class="ctrl-btn ctrl-btn--strike" type="button" data-action="jab"><kbd>J</kbd> JAB</button>
+            <button class="ctrl-btn ctrl-btn--strike" type="button" data-action="cross"><kbd>K</kbd> CROSS</button>
+            <button class="ctrl-btn ctrl-btn--strike" type="button" data-action="uppercut"><kbd>L</kbd> UPPERCUT</button>
+            <button class="ctrl-btn ctrl-btn--special" type="button" data-action="special" id="btn-special-p1"><kbd>I</kbd> KO HAYMAKER</button>
+          </div>
+        </div>
+
+        <div class="controls-group controls-group--p2 is-hidden" id="p2-controls-hint">
+          <span class="controls-label">PLAYER 2 KEYS</span>
+          <div class="p2-legend">
+            <span><kbd>←</kbd>/<kbd>→</kbd> Move</span>
+            <span><kbd>↓</kbd> Guard</span>
+            <span><kbd>↑</kbd> Slip</span>
+            <span><kbd>1</kbd>/<kbd>N</kbd> Jab</span>
+            <span><kbd>2</kbd>/<kbd>M</kbd> Cross</span>
+            <span><kbd>3</kbd>/<kbd>,</kbd> Uppercut</span>
+            <span><kbd>Enter</kbd> Special</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
